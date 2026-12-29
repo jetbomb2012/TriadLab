@@ -1,0 +1,260 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三軍演武 • SC2 私人訓練場</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 45% 0,#142733,transparent 65%),#070e15;color:#e6f2fa;font:15px/1.55 "Microsoft JhengHei",sans-serif;--c:#60e4ee;--line:#273b49}main{max-width:1490px;margin:auto;padding:0 3vw 32px}header,nav,.row,.bar,footer{display:flex;align-items:center;gap:12px}header{height:74px;border-bottom:1px solid var(--line)}b{font-size:20px;letter-spacing:2px}small,.muted,footer{color:#94aabb;font-size:13px}em{font: bold 12px monospace;letter-spacing:2px;color:var(--c)}.push{margin-left:auto}button,select{background:#101e29;border:1px solid #304453;color:#bed1de;padding:10px 16px;border-radius:6px;cursor:pointer;font:inherit}button:hover,button.on{color:var(--c);border-color:var(--c);background:color-mix(in srgb,var(--c) 9%,#091722)}nav{margin:22px 0}nav button{font-size:17px;font-weight:bold;min-width:145px}nav small{font:12px monospace;margin-left:10px}section{display:grid;grid-template-columns:255px 1fr;gap:18px}aside,article,dialog{border:1px solid var(--line);background:#0c1721;border-radius:10px;overflow:hidden}aside{display:flex;flex-direction:column}aside .row{padding:18px 14px}#list{overflow:auto;scrollbar-color:#354c5c transparent;height:0;flex:1}#list button{width:100%;text-align:left;border-radius:0;background:transparent;border:0;border-left:3px solid transparent;padding:10px 12px}#list button.on{border-color:var(--c);background:#192e3c}#list span{float:right;color:var(--c);font:13px/24px monospace}#list small{display:block;padding:13px 16px 5px;color:#7995ab;letter-spacing:2px}article{min-width:0}.bar{padding:16px 20px;gap:22px}.bar strong{font: bold 22px monospace;display:block}.bar small{display:block}h2,h3,p{margin:0}h2{font-size:21px}.field{position:relative;background:#091822}svg{display:block;width:100%;touch-action:none;user-select:none}#map{cursor:crosshair}#task{position:absolute;top:3%;left:50%;transform:translateX(-50%);background:#06111bee;border:1px solid #405968;border-radius:6px;text-align:center;padding:7px 17px;min-width:54%;pointer-events:none;font-weight:bold}#task small{display:block;color:var(--c)}#keys{display:flex;gap:7px;flex-wrap:wrap;padding:12px 16px;border-top:1px solid var(--line)}#keys button{padding:6px 10px;font-size:14px}kbd{font:bold 15px monospace;color:var(--c);margin-right:7px}.primary,.primary:hover{background:var(--c);color:#08131b;font-weight:bold;padding:11px 24px}.bottom{padding:14px 18px;background:#122330;min-height:82px}#tip{flex:1}#feedback{color:var(--c)}footer{margin-top:16px}dialog{color:inherit;width:min(580px,94%);padding:26px;overflow:auto}dialog::backdrop{background:#02080dd9}dialog p{margin:14px 0;white-space:pre-line}progress{width:100%;height:4px;display:block;accent-color:var(--c)}.pulse{animation:beat 1.3s infinite}@keyframes beat{50%{opacity:.35}}@media(max-width:950px){section{grid-template-columns:1fr}aside{order:2}#list{height:300px;flex:auto}nav{flex-wrap:wrap}nav button{min-width:0;flex:1}nav small,header em,#local{display:none}header{gap:4px}header b{font-size:14px}header button{font-size:12px}.bar{gap:10px;padding:10px}.bar strong,h2{font-size:16px}#task{font-size:12px;width:80%;padding:2px}.bottom{flex-wrap:wrap}main{padding:0 2vw}button,select{padding:8px}footer{flex-wrap:wrap}}
+</style>
+<main><header><svg style="width:42px" viewBox="0 0 48 46"><path fill="var(--c)" d="M24 0 46 39H34L24 21 14 39H2Z M24 29 32 44H16Z"/></svg><b>三軍演武</b><em>TRIAD / SC2 LAB</em><small class="push" id="local">● 私人離線</small><button id="voice" onclick="toggleVoice()">吶喊 關</button><button id="help">操作指南</button><button id="historyBtn">戰績</button></header>
+<nav id="nav"></nav><div class="row" style="margin-bottom:16px;flex-wrap:wrap"><em>夫戰之道，攻心為上</em><button onclick="idx=22;reset();reveal()">必殺技</button><button onclick="idx=23;reset();reveal()">以少擊眾</button><button onclick="idx=24;reset();reveal()">死裡逃生</button><span class="push" id="motto"></span></div>
+<section><aside><div class="row"><b style="font-size:16px">訓練課表</b><em class="push" id="count"></em></div><progress id="prog"></progress><div id="list"></div></aside>
+<article><div class="bar"><div><em id="code"></em><h2 id="title"></h2></div><div class="push"><small>剩餘秒數</small><strong id="time"></strong></div><div><small>有效操作</small><strong id="hits"></strong></div><div><small>準確率</small><strong id="acc"></strong></div><div><small>最佳分</small><strong style="color:var(--c)" id="best"></strong></div></div>
+<div class="field"><svg id="map" viewBox="0 0 900 450"></svg><div id="task"></div></div>
+<div id="keys"></div><div class="row bottom"><div id="tip"></div><button id="pause">暫停</button><button class="primary" id="go">開始訓練</button></div></article></section>
+<footer><em>GL HF</em> 自訂訓練鍵位與模擬節奏　｜　空白鍵開始或暫停　·　Esc 中止 <span class="push">非官方獨立練習器</span></footer></main><dialog id="modal"></dialog>
+<script>
+const $=id=>document.getElementById(id), races=['人族','神族','蟲族'],colors=['#60e4ee','#ffd375','#df93ff'],names=['TERRAN','PROTOSS','ZERG'];
+let race=0,idx=22,level=0,duration=45,db=[],running=false,paused=false,left,hits,errors,round,step,seq,lesson,until,start,feedback='',drag,offset=0,marks=[],mistakes={},lastTick,split=0;
+try{db=JSON.parse(localStorage.triadScores||'[]')}catch{}
+const groups=['基本功','經濟與生產','種族專項','實戰判斷','綜合挑戰','精實實戰'];
+// B base, M minerals, W worker, P production, F front, E enemy, X flank, H rear, D detector, Z choke, U wounded
+const common=[
+[0,'框選與編隊','box Ctrl+1 B 1 R:X','拖框包住前線三名隊員，編隊後切回基地，再召回部隊繞側翼。'],
+[0,'集火與走打','1 A E R:H wait 1 A D R:X','攻擊後立刻拉開。等射擊間隔結束，再轉火後排。'],
+[0,'傷兵後撤','U R:H 1 A E','先單選紅血隊員撤回，再指揮主力集火。'],
+[0,'偵察路線','W R:Z Shift+R:X Shift+R:D B','派工兵探路，按住 Shift 追加兩個路點，再切回基地。'],
+[0,'多線切換','4 Q 1 A E 2 R:X 4 Q','基地補工、正面集火、側翼包抄，最後回到生產。','Q補工'],
+[0,'散兵避爆','U R:H F R:X 1 A D','把傷兵和前線分向兩邊，避開範圍傷害再反擊。'],
+[1,'採礦與轉移','B Q W R:M W R:G','持續產工，分派工兵採礦與採氣。','Q產工'],
+[1,'開礦與科技','W Bk N 3 T 4 Q','選工兵到新礦建基地，再回產線升級、補工。','Bk建基地 T升科技 Q產工'],
+[1,'補給與補兵','4 S 3 Q Q 1 R:Z','預先補人口，補兩批部隊再移往隘口。','S補人口 Q補兵'],
+[1,'雙線生產循環','4 Q 3 Wk 1 A E 4 Q 3 T','交火期間穿插補工、出兵與升級。','Q補工 Wk出兵 T升級']
+];
+const special=[
+[
+['軌道指令','4 M Mx 4 C X','礦區投放礦騾，再掃描側翼取得視野。','M礦騾 C掃描'],
+['建築升降與換掛','P L R:N V N','升空後移到空位，對準預留的附屬建築落地。','L升空 V降落'],
+['坡口封鎖與維修','Z D W R:Z Z L','升起補給站堵口，派工兵維修，安全後降下。','D升起 L降下'],
+['刺激劑與拉打','1 T A E R:H wait A D','開刺激劑集火，後撤再攻擊後排。','T刺激劑'],
+['坦克架撤','2 R:H S 1 A E 2 U','後方架砲掩護步兵，戰線轉移前解除。','S架砲 U解除'],
+['空投撤離','2 L F Bk R:X D X R:H','裝載前線，推進到側翼卸載，運輸機撤回。','L裝載 Bk加速 D卸載'],
+['狙擊與電磁脈衝','2 E D S Ex R:H','先削弱後排護盾或能量，再狙擊生物目標。','E電磁脈衝 S狙擊'],
+['地雷與誘敵','2 R:Z Bk 1 R:H','隘口埋雷後把敵軍引入火線。','Bk埋雷'],
+['空軍變形與支援','2 V A D 2 L R:H','對地轉形清除後排，再升空撤離。','V落地 L升空']
+],[
+['時空加速','4 C P 4 Q','對運作中的產線加速，回主堡補工。','C加速 Q補工'],
+['水晶與折躍','W Pk N 3 Wk X Wk Z','先建水晶，再向有能量場的側翼和隘口折躍。','Pk水晶 Wk折躍'],
+['閃現救兵','U Bk H 1 A E','先把殘血單位閃回後方，再集火。','Bk閃現'],
+['力場與守護盾','2 F Z G 1 A E','用力場分割隘口，開盾抵擋遠程火力。','F力場 G守護盾'],
+['風暴預判','2 T X wait T Z R:H','先封側翼，再覆蓋敵人撤退路線。','T風暴'],
+['稜鏡接送','2 L U R:H D H Pk 3 Wk H','接走傷兵，後方卸載並展開能量場增援。','L裝載 D卸載 Pk展開 Wk折躍'],
+['回饋與合體','2 F D 2 C','回饋高能量目標，將兩名低能量施法者合體。','F回饋 C合體'],
+['召回救援','4 Rk X 1 R:H','把深入側翼的分隊召回，再調整防線。','Rk召回'],
+['淨化新星','2 N E R:D 1 R:H','發射後引導至後排，友軍撤出爆炸區。','N新星']
+],[
+['多基地注卵','2 V B 5 V N 4 S Q','兩名后蟲分別注卵，再選幼蟲補工。','V注卵 S幼蟲 Q工蟲'],
+['菌毯延伸','2 C H H C Z Z C X','沿後方、隘口、側翼逐段擴張視野與機動範圍。','C鋪毯'],
+['幼蟲分配','4 S O 4 S Q 4 S Z','先補王蟲，再分配幼蟲給經濟與戰鬥單位。','S幼蟲 O王蟲 Q工蟲 Z跳蟲'],
+['包夾與毒爆','1 R:X 2 R:Z 1 A D 2 A E','兩側同步接近，分別攻擊後排與密集前鋒。'],
+['輸血救援','2 T U 1 A E 2 T F','先救紅血單位，再支援前線。','T輸血'],
+['潛地與突襲','2 R:Z Bk wait U A D','隘口埋伏，等待敵軍經過再出土。','Bk潛地 U出土'],
+['真菌與寄生','2 F E N D 1 A E','控制密集部隊，接著牽制後排重型目標。','F真菌 N神經寄生'],
+['飛蛇拉扯','2 C P V D 1 A D','吸取建築生命補能，拉出後排集火。','C吸取 V綁架'],
+['蟲洞增援','P N X 1 R:P X D','在有視野的側翼開洞，主力進洞後卸載。','N開洞 D卸載']
+]];
+const scenarios=[
+['礦區有隱形敵軍，先做什麼？',['掃描礦區','調觀察者','調監察王蟲'],'全軍追擊','只補工兵','先取得偵測視野，才能指定隱形單位。'],
+['對方地面大軍逼近窄口',['升站架砲','力場分割','兩側包夾'],'逐隻迎戰','撤走所有守軍','利用地形避免零散接戰。'],
+['發現敵人只出空中戰鬥單位',['維京戰機','鳳凰戰機','腐化飛蟲'],'純近戰地面兵','只蓋地面防禦','補上能對空攻擊的部隊。'],
+['主礦枯竭，新礦已安全運作','轉移工兵','工兵留在原地','停止採集','讓閒置工兵到新礦工作。'],
+['敵方範圍砲火即將落下','分散撤離','原地集結','全軍擠進隘口','分散以減少同時受傷的單位。'],
+['偵察發現對手沒開二礦且大量出兵','補兵守口','全力開三礦','停止偵察','提防早期一波，保留視野並強化防線。'],
+['資源大量累積，現有產線都滿載','擴充產能','停止出兵','工兵全拉走','增加產能，將資源轉成部隊。'],
+['對方主力在正面，運輸機飛向主礦','分隊回防','全軍追正面','工兵集結原地','留住正面防線並派機動隊保護礦區。']
+];
+function lessons(){return [...common,...special[race].map(a=>[2,...a]),[3,'三族對策快答','quiz','讀戰況，按數字鍵選擇應對。答錯後請再選一次。'],[4,'隨機戰場指令','mix','每輪切換一堂操作課，按提示完成連招。'],[4,'多線警報','alert','輪流處理突襲、補工與增援，超時會記一次失誤。','Q補工 S補兵'],[5,'必殺技・斬首','fight','擊破金色指揮官'],[5,'以少擊眾・誘殲','fight','單隊殲滅所有追兵'],[5,'死裡逃生・突圍','fight','抵達左側綠色撤離區']]}
+const pts={B:[145,278,'基地'],M:[76,163,'礦區'],G:[245,103,'瓦斯'],W:[207,201,'工兵'],P:[302,345,'產線'],N:[483,380,'二礦'],H:[366,235,'後方'],Z:[483,135,'隘口'],X:[703,353,'側翼'],F:[555,240,'前線'],U:[604,287,'傷兵'],E:[700,173,'敵軍'],D:[818,103,'後排']};
+const map=$('map'),rand=n=>Math.floor(Math.random()*n),pick=a=>a[rand(a.length)],pad=n=>String(n).padStart(2,'0');
+function poly(p,f,s='none'){return '<polygon points="'+p+'" fill="'+f+'" stroke="'+s+'"/>'}
+function ring(x,y,r,c){return '<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+r*.58+'" fill="none" stroke="'+c+'" stroke-width="2"/>'}
+function unit(c){return '<ellipse cy="6" rx="15" ry="7" fill="#020911aa"/>'+poly('-13,6 -9,-8 0,-15 9,-8 13,6 0,11','#152838',c)+poly('-8,1 0,-10 8,1 0,6',c)+poly('-3,0 0,-6 3,0 0,3','#fff')}
+function tower(c){let s='';for(let j=0;j<3;j++)s+='<g transform="translate(0 '+(-j*10)+') scale('+(1-j*.19)+')">'+poly('-48,0 0,-26 48,0 48,10 0,36 -48,10','#0a1725',c)+poly('-48,0 0,-26 48,0 0,26','#254454',c)+poly('0,26 48,0 48,10 0,36','#112232')+'</g>';return s+ '<g transform="translate(0 -27)">'+(race===1?poly('-16,0 0,-42 16,0 0,16',c):race===2?[-15,0,15].map(x=>'<ellipse cx="'+x+'" cy="-7" rx="10" ry="20" fill="'+c+'"/>').join(''):poly('-19,4 -19,-15 0,-26 19,-15 19,4 0,15',c))+poly('-10,-10 0,-16 10,-10 0,-4','#fff')+'</g>'}
+function draw(){
+let s='<defs><pattern id="grid" width="68" height="36" patternUnits="userSpaceOnUse"><path d="M0 18L34 0 68 18 34 36Z" fill="none" stroke="#294451" stroke-width=".8"/></pattern><radialGradient id="bg"><stop stop-color="#213c48"/><stop offset="1" stop-color="#091722"/></radialGradient></defs><rect width="900" height="450" fill="url(#bg)"/><rect width="900" height="450" fill="url(#grid)"/>';
+let seed=42,r=()=>((seed=seed*16807%2147483647)/2147483647);
+for(let [x,y,n] of [[60,410,42],[375,122,16],[570,95,12],[810,273,25],[300,465,20],[880,430,28],[80,42,32],[635,18,18]]){
+for(let i=0;i<n;i++){let a=r()*6.28,d=r()*82,k=8+r()*27;s+='<g transform="translate('+(x+Math.cos(a)*d)+' '+(y+Math.sin(a)*d*.52)+') scale('+k/30+')">'+poly('-30,0 -21,-19 6,-28 28,-12 30,7 0,20','#0a1520','#304758')+poly('-30,0 -21,-19 6,-28 28,-12 0,2','#243b48')+poly('-30,0 0,2 0,20','#172936')+'</g>'}}
+s+='<path d="M145 278L366 235 483 135 700 173 818 103M366 235L483 380 703 353 700 173" stroke="#73929d77" stroke-dasharray="6 8" fill="none"/>';
+for(let [id,[x,y,label]] of Object.entries(pts)){
+let c='ED'.includes(id)?'#ff746c':colors[race],art=ring(0,0,32,c+'66');
+if('BP'.includes(id))art+='<g transform="scale('+(id=='P'?.72:1)+')">'+tower(c)+'</g>';
+else if('MG'.includes(id)){for(let i=-2;i<=2;i++)art+='<g transform="translate('+i*13+' '+(i%2*9)+')">'+poly('-11,-7 -4,-34 9,-23 8,0 0,6',id=='M'?'#359eea':'#37c698','#aaffff')+poly('-4,-34 0,6 -11,-7','#abffff')+'</g>'}
+else if('NHXZ'.includes(id))art+=ring(0,0,24,c)+poly('-9,0 0,-5 9,0 0,5',c);
+else {for(let [a,b] of ('FE'.includes(id)?[[-22,1],[0,-17],[22,1]]:[[0,0]]))art+='<g transform="translate('+a+' '+b+')">'+unit(c)+'</g>';if(id=='U')art+='<rect x="-17" y="-22" width="34" height="4" fill="#111"/><rect x="-17" y="-22" width="10" height="4" fill="red"/>'}
+s+='<g transform="translate('+x+' '+y+')">'+art+'<rect x="-27" y="20" width="54" height="22" rx="4" fill="#08131de6"/><text text-anchor="middle" y="36" font-size="14" fill="'+c+'">'+label+'</text></g>'}
+map.innerHTML=s+'<g id="fx"></g><g id="drag"></g>'}
+function current(){return seq[step]}
+function target(){return current()?.split(':').pop()}
+function highlight(){let id=target(),p=pts[id],s='';if(current()=='box')s='<rect class="pulse" x="510" y="199" width="90" height="63" stroke="#fff" fill="#ffffff0a" stroke-dasharray="5 4"/>';else if(p&&level!==2)s='<g class="pulse">'+ring(p[0],p[1],43,'#fff')+ring(p[0],p[1],48,colors[race])+'</g>';
+$('fx').innerHTML=s+marks.map(([x,y])=>ring(x,y,37,colors[race])).join('')}
+function records(i=idx){return db.filter(d=>d.r===race&&d.i===i&&d.l===level&&d.d===duration)}
+function best(i){return Math.max(0,...records(i).map(d=>d.score))}
+function menu(){
+$('nav').innerHTML=races.map((n,i)=>'<button data-r="'+i+'" class="'+(i==race?'on':'')+'">'+n+'<small>'+names[i]+'</small></button>').join('')+'<select class="push" id="level" aria-label="難度">'+['入門 · 引導','進階 · 限時','高手 · 盲練'].map((n,i)=>'<option '+(level==i?'selected':'')+'>'+n+'</option>').join('')+'</select><select id="duration" aria-label="秒數">'+[30,45,60,120].map(n=>'<option value="'+n+'" '+(duration==n?'selected':'')+'>'+n+' 秒</option>').join('')+'</select>';
+$('level').onchange=e=>{level=e.target.selectedIndex;reset()};$('duration').onchange=e=>{duration=+e.target.value;reset()};
+$('motto').textContent=cries[race][idx>=22?idx-22:0];let a=lessons(),num=a.filter((_,i)=>records(i).length).length;
+$('count').textContent=pad(num)+' / '+a.length;$('prog').value=num/a.length;
+$('list').innerHTML=a.map(([g,n],i)=>(a[i-1]?.[0]!=g?'<small>'+groups[g]+'</small>':'')+'<button data-i="'+i+'" class="'+(i===idx?'on':'')+'"><span>'+(records(i).length?best(i):'·')+'</span>'+pad(i+1)+'　'+n+'</button>').join('');
+document.body.style.setProperty('--c',colors[race]);$('title').textContent=a[idx][1];$('code').textContent=names[race]+' / '+pad(idx+1);$('best').textContent=best(idx)||'—'}
+let keys={},options=[],question='',explain='',deadline,previous=-1,delay=0;
+function next(){
+step=0;marks=[];keys={};question='';options=[];let a=lessons();lesson=a[idx];
+if(lesson[2]=='mix'){let n;do{n=rand(19)}while(n===previous);previous=n;lesson=a[n]}
+let raw=lesson[2];
+if(raw=='alert'){let n;do{n=rand(6)}while(n==previous);previous=n;raw=['4 Q','3 S','1 A E','2 R:X','U R:H','1 A D'][n];question=['基地閒置','增援不足','正面遇敵','側翼告急','傷兵求救','後排暴露'][n]}
+if(raw=='quiz'){let n;do{n=rand(scenarios.length)}while(n==previous);previous=n;let [q,right,b,c,why]=scenarios[n];question=q;explain=why;right=Array.isArray(right)?right[race]:right;options=[b,c];if(rand(2))options.reverse();options.splice(rand(3),0,right);raw=String(options.indexOf(right)+1);options.forEach((v,i)=>keys[i+1]=v)}
+else{
+for(let word of (lesson[4]||'').split(' ').filter(Boolean)){let [,k,v]=word.match(/^([A-Z]k?)(.+)$/);keys[k[0]]=v}
+raw=raw.split(' ').map(t=>/^[ME]x$/.test(t)?t[0]:t.length<=2&&keys[t[0]]?'!'+t[0]:t).join(' ');
+for(let t of raw.split(' '))if(/^\d$/.test(t)||t=='A'||t=='Ctrl+1')keys[t]=({'1':'主力','2':'支援','3':'產線','4':'基地','5':'二隊',A:'攻擊','Ctrl+1':'編隊'})[t]
+}
+seq=raw.split(' ');deadline=performance.now()+budget();render()}
+function budget(){return (idx===21?[6500,3400,1900]:options.length?[30000,9500,5200]:[Infinity,4300,2300])[level]}
+function keyName(t){return t.replace('!','')}
+function instruction(t){
+let p=pts[t.split(':').pop()];if(t=='box')return '拖框選取前線三人，避開傷兵';
+if(t=='wait')return '稍候，等待出手時機';
+if(p)return (t.startsWith('Shift')?'Shift ＋ 右鍵':t.startsWith('R:')?'右鍵':'左鍵')+' → '+p[2];
+let k=keyName(t);return (level==2?'':'按 '+k+'　')+keys[k]}
+function render(){
+highlight();let quiz=options.length;
+$('task').innerHTML=paused?'已暫停':(quiz?question:(question?question+'　':'')+instruction(current()))+'<small>'+(quiz?'選擇最佳應對':(step+1)+' / '+seq.length+'　'+(level===0&&seq[step+1]?'下一步　'+instruction(seq[step+1]):lesson[1]))+' <span id="limit"></span></small>';
+$('keys').innerHTML=Object.entries(keys).map(([k,n])=>'<button data-key="'+k+'" class="'+(!quiz&&level===0&&keyName(current())===k?'on':'')+'"><kbd>'+k+'</kbd>'+n+'</button>').join('')+(quiz?'':'<small class="push">左鍵指定　右鍵移動</small>');
+$('tip').innerHTML='<div id="feedback">'+feedback+'</div><small>'+lesson[3]+'</small>';
+$('go').textContent=running?'重新開始':'開始訓練';$('pause').disabled=!running;$('pause').textContent=paused?'繼續':'暫停';stats()}
+function stats(){$('time').textContent=Math.ceil(left);$('hits').textContent=hits;$('acc').textContent=hits+errors?Math.round(hits*100/(hits+errors))+'%':'—'}
+function reset(play=false){running=play;paused=false;left=duration;hits=errors=round=0;feedback='';mistakes={};drag=null;lastTick=performance.now();menu();if(idx>=22){deploy();$('list').scrollTop=$('list').scrollHeight}else{draw();next()}if(document.activeElement?.tagName!=='DIALOG')document.activeElement?.blur()}
+function miss(msg){errors++;let name=options.length?question:instruction(current());mistakes[name]=(mistakes[name]||0)+1;feedback='✕ '+msg;render()}
+function act(v){
+if(!running||paused||$('modal').open)return;
+let t=current();if(t!=v){miss(options.length?'再想想，'+explain:t=='wait'?'出手太早':'請重試　'+instruction(t));return}
+if(pts[target()])marks=[pts[target()]];else marks=[];
+if(t!='wait')hits++;step++;deadline=performance.now()+budget();feedback='✓ '+(options.length?explain:instruction(t));
+if(step===seq.length){round++;if(!options.length)feedback='✓ 完成第 '+round+' 輪';next()}else{if(current()=='wait')delay=performance.now()+650;render()}}
+function press(k){if(idx>=22)return battleKey(k);if(!keys[k])return act("?");act(keys[k]&&lesson[4]?.split(' ').some(w=>w[0]==k)?'!'+k:k)}
+function pause(){if(!running)return;let now=performance.now();if(paused){deadline+=now-offset;delay+=now-offset;lastTick=now}else offset=now;paused=!paused;if(idx>=22){paint();$("pause").textContent=paused?"繼續":"暫停"}else render()}
+function popup(title,content,buttons=''){let m=$('modal');m.innerHTML='<h2>'+title+'</h2>'+content+'<div class="row"><button onclick="$(\'modal\').close()">關閉</button>'+buttons+'</div>';m.showModal()}
+function finish(){
+running=false;left=0;let score=Math.round((hits+round*2)*hits/Math.max(1,hits+errors)*60/duration),bad=Object.entries(mistakes).sort((a,b)=>b[1]-a[1]).slice(0,3);
+db.push({r:race,i:idx,l:level,d:duration,score,hits,errors,round,date:new Date().toLocaleString('zh-TW'),bad});
+try{localStorage.triadScores=JSON.stringify(db)}catch{$('local').textContent='本次僅暫存'}
+menu();render();popup('訓練結算　'+score+' 分','<p>'+races[race]+' · '+lessons()[idx][1]+'　'+duration+' 秒</p><p>完成 '+round+' 輪　有效 '+hits+' 次　失誤 '+errors+' 次<br>準確率 '+$('acc').textContent+'　每分鐘有效操作 '+Math.round(hits*60/duration)+'</p><p>'+(bad.length?'優先複練<br>'+bad.map(([n,v])=>n+' × '+v).join('<br>'):hits?'全程無失誤，可提高難度。':'尚未操作，先從入門引導開始。')+'</p>','<button onclick="$(\'modal\').close();reset(true)">再練一次</button><button class="primary" onclick="$(\'modal\').close();idx=(idx+1)%lessons().length;reset();reveal()">下一課</button>')}
+setInterval(()=>{if(!running||paused)return;let now=performance.now();let dt=(now-lastTick)/1000;left=Math.max(0,left-dt);lastTick=now;if(idx>=22)return fight(Math.min(dt,.12));if(left<=0)return finish();
+if(current()=='wait'&&now>=delay)act('wait');else if(now>=deadline){miss('超時　'+(options.length?keys[current()]:instruction(current())));next()}
+if($('limit')&&isFinite(deadline))$('limit').textContent=' · '+Math.max(0,(deadline-now)/1000).toFixed(1)+'s';stats()},50)
+function reveal(){let el=$('list').querySelector('.on');$('list').scrollTop=el.offsetTop-$('list').firstChild.offsetTop-80}
+$('nav').onclick=e=>{let b=e.target.closest('button');if(b){race=+b.dataset.r;reset()}};
+$('list').onclick=e=>{let b=e.target.closest('button');if(b){idx=+b.dataset.i;reset();reveal()}};
+$('keys').onclick=e=>{let b=e.target.closest('button');if(b)press(b.dataset.key)};
+$('go').onclick=()=>reset(true);$('pause').onclick=pause;
+window.onkeydown=e=>{
+if($('modal').open||e.target.tagName=='SELECT'||e.repeat)return;
+if(e.code=='Space'){e.preventDefault();running?pause():reset(true);return}
+if(e.key=='Escape'){reset();return}
+if(!running||paused||e.altKey||e.metaKey)return;
+let k=e.code.replace(/^(Digit|Key|Numpad)/,'');if(!/^[A-Z0-9]$/.test(k)||e.ctrlKey&&k!='1')return;
+e.preventDefault();press(e.ctrlKey?'Ctrl+'+k:k)};
+window.onblur=()=>{if(running&&!paused)pause()};
+function point(e){let p=new DOMPoint(e.clientX,e.clientY).matrixTransform(map.getScreenCTM().inverse());return [p.x,p.y]}
+map.oncontextmenu=e=>e.preventDefault();
+map.onpointerdown=e=>{if(!running||paused||$('modal').open)return;e.preventDefault();map.setPointerCapture(e.pointerId);if(idx>=22)return order(e);drag=point(e)};
+function bounds(e){let [x,y]=point(e);return [Math.min(x,drag[0]),Math.min(y,drag[1]),Math.max(x,drag[0]),Math.max(y,drag[1])]}
+map.onpointermove=e=>{if(!drag)return;let [x,y,a,b]=bounds(e);$('drag').innerHTML='<rect x="'+x+'" y="'+y+'" width="'+(a-x)+'" height="'+(b-y)+'" fill="#67efdb33" stroke="#6fe"/>'};
+map.onpointercancel=()=>{drag=null;$('drag').innerHTML=''};
+map.onpointerup=e=>{if(!drag)return;let [x,y,a,b]=bounds(e),[u,v]=point(e);map.onpointercancel();if(!running||paused)return;
+if(current()=='box'){let inside=([p,q])=>p>=x&&p<=a&&q>=y&&q<=b;
+if(e.button===0&&[[533,241],[555,223],[577,241]].every(inside)&&!Object.entries(pts).some(([id,p])=>id!='F'&&inside(p)))act('box');else miss('框內只留前線三人');return}
+let dist=id=>Math.hypot(pts[id][0]-u,pts[id][1]-v),id=Object.keys(pts).sort((l,r)=>dist(l)-dist(r))[0];if(dist(id)>[46,37,28][level])id='?';
+if(!pts[target()])return act('?');act((e.button==2?(e.shiftKey?'Shift+R:':'R:'):e.pointerType=='touch'&&current().includes(':')?current().split(':')[0]+':':'')+id)};
+$('help').onclick=()=>{if(running&&!paused)pause();popup('操作指南','<p>選種族、課程與秒數，再按空白鍵。切換設定或課程會中止當局。切出視窗會暫停。</p><p>依上方提示按鍵或點指令列，再用滑鼠點地圖標記中心。框選要圈住三人中心。右鍵移動，Shift 加右鍵排路線。瀏覽器若攔截 Ctrl+1，請點編隊按鈕。觸控點按可代替指定滑鼠鍵。</p><p>入門會預告下一步，進階限時，高手隱藏提示鍵並縮小點擊容許範圍。快答和多線警報各有倒數。</p><p>精實實戰每擊破一敵得 10 分，勝利加 500 分、剩餘生命與剩餘秒數 × 3。F 誘餌吸引附近敵軍 3.5 秒，右鍵可取消選技並移動。<br>其他課程分數＝（有效操作＋完成輪數 × 2）× 準確率 × 60 ÷ 秒數。依種族、課程、難度與時長分開比較。戰績只存在此瀏覽器，移動檔案或清除網站資料可能使紀錄無法讀取。</p><p>本工具練指令與判斷，地圖為示意。採自訂快捷鍵，未還原遊戲的資源、傷害或技能冷卻。請回遊戲自訂對戰驗證。</p>')};
+$('historyBtn').onclick=()=>{if(running&&!paused)pause();popup('個人戰績 · 最近 30 局',db.slice(-30).reverse().map(d=>'<p>'+races[d.r]+'　'+lessons()[d.i][1]+'　'+d.score+' 分<br><small>'+d.date+' · '+['入門','進階','高手'][d.l]+' · '+d.d+' 秒 · 完成 '+d.round+' 輪 · 失誤 '+d.errors+'</small></p>').join('')||'<p>完成一局後就會在這裡留下紀錄。</p>')};
+const cries=[
+['鋼鐵列陣，寸土不讓！','藏鋒示弱，誘敵入隘！','交替掩護，全員回家！'],
+['聚光成刃，一擊破陣！','以虛引實，合圍斷後！','星門未閉，護送同袍！'],
+['蟲潮伏起，直取中軍！','散如飛沙，聚如怒濤！','潛行脫困，留種再戰！']];
+const kits=[['扇形掃射','急行軍','戰地急救'],['延遲風暴','短距閃現','護盾'],['腐蝕轟擊','緩速菌霧','潛地回血']];
+let field,voice=false,selected='',shout='',shoutEnd=0;
+function cry(line){shout=line;shoutEnd=performance.now()+2400;
+if(voice&&window.speechSynthesis){let s=new SpeechSynthesisUtterance(line);s.lang='zh-TW';s.rate=1.1;let v=speechSynthesis.getVoices().find(v=>v.localService&&v.lang.startsWith('zh'));if(v){s.voice=v;speechSynthesis.cancel();speechSynthesis.speak(s)}}}
+function toggleVoice(){let ok=window.speechSynthesis&&speechSynthesis.getVoices().some(v=>v.localService&&v.lang.startsWith('zh'));voice=!voice&&!!ok;if(!voice&&window.speechSynthesis)speechSynthesis.cancel();$('voice').textContent=voice?'吶喊 開':ok?'吶喊 關':'無本機中文語音'}
+if(window.speechSynthesis)speechSynthesis.getVoices();
+const distance=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function move(a,b,d){let f=Math.min(1,d/(distance(a,b)||1));a.x=clamp(a.x+(b.x-a.x)*f,22,878);a.y=clamp(a.y+(b.y-a.y)*f,76,421)}
+function deploy(){
+let mode=idx-22,p={x:mode==2?785:145,y:245,h:mode==2?55:100},foes=[];
+for(let i=0;i<[7,10,12][mode]+level*2;i++)foes.push({x:mode==2?235+(i%4)*130:590+rand(255),y:94+rand(305),h:46,boss:false,stun:0});
+if(mode==2)for(let i=0;i<4;i++)foes[i].y=230+i*8;if(!mode)foes.unshift({x:735,y:216,h:140,boss:true,stun:0});
+field={mode,p,goal:{...p},foes,total:foes.length,cd:{Q:0,W:0,E:0,F:0},speed:0,shield:0,hide:0,decoy:null,fx:[],shot:0,t:0,focus:null,damage:0};
+selected='';shout='';if(running)cry(cries[race][mode]);
+map.innerHTML='<rect width="900" height="450" fill="#102533"/><g id="scene"></g>';
+$('keys').innerHTML=['Q','W','E','F','A'].map((k,i)=>'<button data-key="'+k+'" id="btn'+k+'"><kbd>'+k+'</kbd>'+(kits[race][i]|| (i==3?'佯攻誘餌':'集火'))+' <span id="cd'+k+'"></span></button>').join('');
+$('tip').innerHTML='<div id="feedback"></div><small>右鍵移動，左鍵集火。Q、W、F 按鍵後點地面，E 立即施放。自動射程為虛線圈。</small>';
+$('go').textContent=running?'重新開始':'開始訓練';$('pause').disabled=!running;$('pause').textContent=paused?'繼續':'暫停';paint();stats()}
+function battleKey(k){
+if(!running||paused||!['A','Q','W','E','F'].includes(k))return;
+let f=field;if(f.cd[k]>0){errors++;feedback='技能尚未就緒';selected='';return}
+if(k=='E'){f.cd.E=7;hits++;if(!race)f.p.h=Math.min(100,f.p.h+38);if(race==1)f.shield=2.4;if(race==2)f.hide=1.6;feedback=kits[race][2]+' 已啟用';selected=''}
+else selected=k;paint()}
+function order(e){
+let [x,y]=point(e),b={x,y},f=field,p=f.p,k=e.button==2?'M':selected||(e.pointerType=='touch'?'M':'A');selected='';
+if(k=='M'){f.goal=b;feedback='移動中';hits++;return}
+if(k=='A'){let enemy=f.foes.find(a=>distance(a,b)<28);if(enemy){f.focus=enemy;hits++;feedback='鎖定目標，進入射程後集火'}else{errors++;feedback='請點敵軍中心'}return}
+if(f.cd[k]>0)return;
+if(distance(p,b)>(k=='W'?220:330)){feedback='超出施放距離，請靠近';errors++;return}
+hits++;f.cd[k]={Q:3,W:5,E:7,F:8}[k];feedback='已施放 '+(k=='F'?'佯攻誘餌':kits[race][k=='Q'?0:1]);
+if(k=='F'){f.decoy={...b,life:3.5};cry('示弱誘敵，轉攻其背！')}
+if(k=='W'){f.goal=b;if(!race)f.speed=2;if(race==1)move(p,b,180);if(race==2)for(let a of f.foes)if(distance(a,p)<240)a.stun=3}
+if(k=='Q'){if(!race){let angle=Math.atan2(y-p.y,x-p.x),end=t=>[p.x+330*Math.cos(angle+t),p.y+330*Math.sin(angle+t)].join(',');
+let affected=f.foes.filter(a=>distance(p,a)<330&&Math.cos(Math.atan2(a.y-p.y,a.x-p.x)-angle)>Math.cos(.39));for(let a of affected)a.h-=58;
+f.fx.push({shape:poly(p.x+','+p.y+' '+end(-.39)+' '+end(.39),'#ffdf7655'),life:.32});if(!affected.length){feedback='掃射落空';errors++}}
+else f.fx.push({...b,life:race==1?.55:.88,r:race==1?104:84,dmg:race==1?66:100})}}
+function fight(dt){
+let f=field,{p,foes,mode}=f;f.t+=dt;
+for(let k of Object.keys(f.cd))f.cd[k]=Math.max(0,f.cd[k]-dt);
+for(let k of ['shield','speed','hide','shot'])f[k]-=dt;
+if(f.decoy&&(f.decoy.life-=dt)<=0)f.decoy=null;
+if(f.hide>0)p.h=Math.min(100,p.h+24*dt);else move(p,f.goal,dt*(f.speed>0?242:136));
+for(let z of f.fx){z.life-=dt;if(z.life<=0&&z.r){let n=0;for(let a of foes)if(distance(a,z)<z.r){a.h-=z.dmg;n++}if(!n){errors++;feedback='轟擊落空，請預判走向'}z.shape='<circle cx="'+z.x+'" cy="'+z.y+'" r="'+z.r+'" fill="'+colors[race]+'" opacity=".55"/>';z.r=0;z.life=.23}}
+f.fx=f.fx.filter(z=>z.life>0);
+let near=foes.filter(a=>a.h>0&&distance(a,p)<180).sort((a,b)=>distance(a,p)-distance(b,p)),target=near.includes(f.focus)?f.focus:near[0];
+if(target&&f.shot<=0&&f.hide<=0){target.h-=16;f.shot=.43;f.fx.push({shape:'<path d="M'+p.x+' '+p.y+'L'+target.x+' '+target.y+'" stroke="'+colors[race]+'" stroke-width="3"/>',life:.12})}
+f.foes=foes.filter(a=>a.h>0);round=f.total-f.foes.length;
+for(let a of f.foes){
+a.stun-=dt;let dest=f.decoy&&distance(a,f.decoy)<360?f.decoy:p;
+if(dest==p&&f.hide>0)continue;
+if(distance(a,dest)>26)move(a,dest,dt*(a.boss?38:65+level*19)*(a.stun>0?.2:1));
+if(dest===p&&distance(a,p)<=34&&f.shield<=0)p.h-=(14+level*6)*dt}
+paint();stats();
+if(p.h<=0)return resolveFight(false,'防線崩潰');
+if(!mode&&!f.foes.some(a=>a.boss)||mode==1&&!f.foes.length||mode==2&&p.x<96&&Math.abs(p.y-230)<68)return resolveFight(true,'任務完成');
+if(left<=0)resolveFight(false,'時間耗盡')}
+function paint(){
+let f=field,{p,goal,foes,mode}=f,c=colors[race],s='';
+for(let x=-450;x<1400;x+=60)s+='<path d="M'+x+' 0l450 450M'+x+' 0l-450 450" stroke="#1c3948"/>';
+if(mode==2)s+='<rect x="0" y="162" height="136" width="96" fill="#35f9a344" stroke="#67ffce"/><text x="20" y="236" fill="white">撤離區</text>';
+function circle(a,r,c){return '<circle cx="'+a.x+'" cy="'+a.y+'" r="'+r+'" fill="none" stroke="'+c+'" stroke-dasharray="5 4"/>'}
+function sprite(a,c,h,big=false){return '<g transform="translate('+a.x+' '+a.y+') scale('+(big?1.45:1)+')">'+unit(c)+'<rect x="-15" y="-22" width="30" height="4" fill="#041019"/><rect x="-15" y="-22" width="'+30*clamp(a.h/h,0,1)+'" height="4" fill="'+c+'"/></g>'}
+s+=circle(p,180,c+'88')+circle(goal,9,c);if(selected&&selected!='A')s+=circle(p,selected=='W'?220:330,'#fff');
+for(let a of foes)s+=sprite(a,a.boss?'#ffce58':a.stun>0?'#999':'#ff736f',a.boss?140:46,a.boss)+(a==f.focus?circle(a,24,'white'):'');
+if(f.decoy)s+=circle(f.decoy,19,c)+sprite({...f.decoy,h:f.decoy.life},'#999',3.5);
+s+=sprite(p,f.hide>0?'#788697':c,100,true)+(f.shield>0?circle(p,32,c):'');
+for(let z of f.fx)s+=z.shape||circle(z,z.r,c);
+$('scene').innerHTML=s;
+$('task').innerHTML=(paused?'已暫停':performance.now()<shoutEnd&&shout?shout:lessons()[idx][3])+'<small>生命 '+Math.max(0,Math.ceil(p.h))+'　敵軍 '+foes.length+'　'+(selected?'指定 '+selected+' 目標':'擊破 '+round)+'</small>';
+for(let k in f.cd){$('cd'+k).textContent=f.cd[k]>0?f.cd[k].toFixed(1):'';$('btn'+k).className=selected==k?'on':''}
+$('feedback').textContent=feedback||['Q 扇形掃射，W 加速，E 回血。','Q 預判落點，W 閃現，E 短暫無敵。','Q 延遲重擊，W 緩敵，E 潛地回血。'][race]}
+function resolveFight(win,msg){
+running=false;let hp=Math.max(0,Math.ceil(field.p.h)),score=round*10+(win?500+hp+Math.ceil(left)*3:0);
+db.push({r:race,i:idx,l:level,d:duration,score,hits,errors,round,date:new Date().toLocaleString('zh-TW'),win});
+try{localStorage.triadScores=JSON.stringify(db)}catch{$('local').textContent='本次僅暫存'}
+menu();$('pause').disabled=true;$('go').textContent='再戰';popup(msg+'　'+score+' 分','<p>'+cries[race][idx-22]+'</p><p>擊破 '+round+'　剩餘生命 '+hp+'　耗時 '+field.t.toFixed(1)+' 秒</p><p>'+['用 F 引開護衛，A 鎖定金色指揮官，再用 Q 收尾。','別停在包圍中心。讓追兵聚攏，再回身施放 Q。','先放 F 讓敵軍偏離路線，W 越過封鎖，E 留給危急時刻。'][idx-22]+'</p>','<button class="primary" onclick="$(\'modal\').close();reset(true)">再戰</button>')}
+
+reset()
+</script></html>
